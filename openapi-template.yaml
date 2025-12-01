@@ -1,0 +1,140 @@
+openapi: 3.0.3
+
+info:
+  title: API Template – Modelo Padrão de Documentação
+  description: >
+    Este é um template reutilizável para documentar APIs seguindo a especificação OpenAPI 3.0.
+    Ele foi criado para servir como base para diferentes projetos, garantindo padronização e clareza.
+  version: 1.0.0
+  contact:
+    name: Equipe de Desenvolvimento
+    email: dev-team@example.com
+    url: https://example.com
+
+servers:
+  - url: https://api.example.com/v1
+    description: Servidor de produção
+  - url: https://staging.example.com/v1
+    description: Servidor de homologação
+  - url: http://localhost:3000
+    description: Servidor local de desenvolvimento
+
+tags:
+  - name: Users
+    description: Endpoints relacionados a usuários.
+  - name: Auth
+    description: Endpoints de autenticação.
+
+externalDocs:
+  description: Documentação externa complementar
+  url: https://example.com/docs
+
+paths:
+
+  /users:
+    get:
+      tags: [Users]
+      summary: Lista todos os usuários
+      description: Retorna uma lista de usuários cadastrados.
+      responses:
+        "200":
+          description: Lista de usuários retornada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+    post:
+      tags: [Users]
+      summary: Cria um novo usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewUser"
+      responses:
+        "201":
+          description: Usuário criado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Autentica um usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Token JWT gerado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+      security:
+        - basicAuth: []
+
+components:
+
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+      required: [id, name, email]
+
+    NewUser:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+      required: [name, email, password]
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+
+  responses:
+    NotFound:
+      description: Recurso não encontrado.
+    Unauthorized:
+      description: Acesso negado por falta de credenciais válidas.
